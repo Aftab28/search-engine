@@ -1,0 +1,35 @@
+from urllib.parse import urlparse, urlunparse
+from urllib.robotparser import RobotFileParser
+
+# def normalize_url(url):
+
+#     check = urlparse(url)
+#     check = check._replace(fragment = '')
+#     return urlunparse(check)
+
+
+
+# fullurl = 'https://www.python.org/jobs/?page=1#top'
+
+
+# new_url = normalize_url(fullurl)
+
+# print(new_url)
+
+robots_cache = {}
+url = 'https://www.python.org/about/'
+
+def robot_parse(url):
+    check = urlparse(url)
+    domain = check.netloc
+
+    if domain not in robots_cache:
+            rp = RobotFileParser()
+            rp.set_url(f'https://{domain}/robots.txt')
+            rp.read()
+            robots_cache[domain] = rp
+
+    else:
+            rp = robots_cache[domain]
+
+    return rp

@@ -1,0 +1,16 @@
+# Old code
+old_version/
+
+# Python generated files
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Secrets and local configuration
+.env
+
+# Editor and operating system files
+.vscode/
+.DS_Store
+Thumbs.db
