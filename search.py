@@ -16,8 +16,6 @@ result = set(index.get(query_words[0], []))
 for word in query_words[1:]:
     result&= set(index.get(word, []))
 
-print("Intersected Result: ",result)
-
 for doc_id in sorted(result):
     document = documents[doc_id - 1]
 
