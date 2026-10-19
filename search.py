@@ -11,14 +11,28 @@ query = input("Enter your query: ")
 query = re.sub(r"[^a-z0-9\s]", " ", query.lower())
 query_words = query.split()
 
-result = set(index.get(query_words[0], []))
-
+# And search result
+result = set(int(doc_id) for doc_id in index.get(query_words[0], {}))
 for word in query_words[1:]:
-    result&= set(index.get(word, []))
+    result &= set(int(doc_id) for doc_id in index.get(word, {}))
 
-for doc_id in sorted(result):
+# Scoring algorithm
+scores = {}
+for doc_id in result:
+    score = 0
+    for word in query_words:
+        score += index[word].get(str(doc_id), 0)
+    scores[doc_id] = score
+
+# Documents retrieval 
+for doc_id, score in sorted(
+    scores.items(),
+    key=lambda item: item[1],
+    reverse=True
+):
     document = documents[doc_id - 1]
 
+    print("Score", score)
     print("Title:", document["page title"])
     print("URL:", document["url"])
     print()
