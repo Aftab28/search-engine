@@ -43,7 +43,13 @@ from collections import Counter
 # # All words sorted by count
 # print(word_counts.most_common())
 
-words = ["python", "is", "fun", "python", "programming"]
+# words = ["python", "is", "fun", "python", "programming"]
 
-for pos, word in enumerate(words):
-    print(pos, word)
+# for pos, word in enumerate(words):
+#     print(pos, word)
+
+url = 'https://www.python.org/about/apps/'
+check = urlparse(url)
+check = check._replace(fragment = '')
+check = check.path.rstrip("/")
+print(check)

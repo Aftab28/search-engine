@@ -8,7 +8,7 @@ from collections import deque
 
 def normalize_url(url):
      check = urlparse(url)
-     check = check._replace(fragment = '')
+     check = check._replace(fragment = '', path = check.path.rstrip("/"))
      return urlunparse(check)
 
 def robot_parse(url):
@@ -40,10 +40,15 @@ while frontier and len(temp_store) < max_crawl:
     if url in visited:
         continue
     else:
-        visited.add(url)
         try:
              response = requests.get(url, timeout=5)
              response.raise_for_status()
+             final_url = normalize_url(response.url)
+
+             if final_url in visited:
+                  continue
+             visited.add(final_url)
+
         except requests.exceptions.HTTPError as http_err:
               continue
         except requests.exceptions.ConnectionError:
@@ -56,7 +61,7 @@ while frontier and len(temp_store) < max_crawl:
         links = soup.find_all('a', href=True)
         page_title = soup.title.get_text(strip=True) if soup.title else "no title"
         page_text = soup.get_text(separator=" ",strip=True)
-        temp_store.append({"url": url,
+        temp_store.append({"url": final_url,
 						   "page title": page_title,
 						   "page text": page_text
 		})
@@ -79,8 +84,20 @@ while frontier and len(temp_store) < max_crawl:
                 else:
                     continue			
 
-print(len(temp_store))
-print(count)
+content_map = {}
+
+for doc in temp_store:
+    content = doc["page text"]
+    if content not in content_map:
+        content_map[content] = []
+    content_map[content].append(doc["url"])
+
+for urls in content_map.values():
+    if len(urls) > 1:
+        print("Duplicate content:")
+        for url in urls:
+            print(url)
+        print()
 
 with open("docu.json", "w", encoding="utf-8") as f:
     json.dump(temp_store, f , indent=4, ensure_ascii=False)
