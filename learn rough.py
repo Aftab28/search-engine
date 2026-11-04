@@ -34,11 +34,16 @@ from collections import Counter
 
 #     return rp
 
-word_counts = Counter(["the", "cat", "sat", "on", "the", "mat", "the", "cat"])
+# word_counts = Counter(["the", "cat", "sat", "on", "the", "mat", "the", "cat"])
 
 # Top 2 most frequent words
-print(word_counts.most_common(2))
-# Output: [('the', 3), ('cat', 2)]
+# print(word_counts.most_common(2))
+# # Output: [('the', 3), ('cat', 2)]
 
-# All words sorted by count
-print(word_counts.most_common())
+# # All words sorted by count
+# print(word_counts.most_common())
+
+words = ["python", "is", "fun", "python", "programming"]
+
+for pos, word in enumerate(words):
+    print(pos, word)
