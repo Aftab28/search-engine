@@ -1,6 +1,5 @@
 import json
 import re
-from collections import Counter
 
 index = {}
 
@@ -9,11 +8,7 @@ with open("docu.json", "r", encoding="utf-8") as f:
     
 
 for doc_id, document in enumerate(documents, start=1):
-    page_title = document["page title"]
     page_text = document["page text"]
-
-    for doc_id in [1, 2]:
-       print(doc_id, documents[doc_id - 1]["url"])
 
     page_text = re.sub(r"[^a-z0-9\s]"," ", page_text.lower())
     page_text = page_text.split()
