@@ -21,7 +21,7 @@ scores = {}
 for doc_id in result:
     score = 0
     for word in query_words:
-        score += index[word].get(str(doc_id), 0)
+        score += index[word].get(str(doc_id), {}).get("count", 0)
     scores[doc_id] = score
 
 # Documents retrieval 

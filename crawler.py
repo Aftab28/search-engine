@@ -84,20 +84,20 @@ while frontier and len(temp_store) < max_crawl:
                 else:
                     continue			
 
-content_map = {}
+# content_map = {}
 
-for doc in temp_store:
-    content = doc["page text"]
-    if content not in content_map:
-        content_map[content] = []
-    content_map[content].append(doc["url"])
+# for doc in temp_store:
+#     content = doc["page text"]
+#     if content not in content_map:
+#         content_map[content] = []
+#     content_map[content].append(doc["url"])
 
-for urls in content_map.values():
-    if len(urls) > 1:
-        print("Duplicate content:")
-        for url in urls:
-            print(url)
-        print()
+# for urls in content_map.values():
+#     if len(urls) > 1:
+#         print("Duplicate content:")
+#         for url in urls:
+#             print(url)
+#         print()
 
 with open("docu.json", "w", encoding="utf-8") as f:
     json.dump(temp_store, f , indent=4, ensure_ascii=False)
