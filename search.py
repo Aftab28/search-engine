@@ -7,6 +7,18 @@ with open("index.json", "r", encoding="utf-8") as f:
 with open("docu.json", "r", encoding="utf-8") as g:
     documents = json.load(g)
 
+def phrase_search(query_words, result):
+    matching_id = []
+    for doc_id in result:
+        first_position = index[query_words[0]][str(doc_id)]["positions"]
+        second_position = index[query_words[1]][str(doc_id)]["positions"]
+        for i in first_position:
+          if first_position[i] + 1 in second_position:
+              matching_id.append(doc_id)
+          else:
+              continue
+    return matching_id
+
 query = input("Enter your query: ")
 query = re.sub(r"[^a-z0-9\s]", " ", query.lower())
 query_words = query.split()
@@ -15,6 +27,7 @@ query_words = query.split()
 result = set(int(doc_id) for doc_id in index.get(query_words[0], {}))
 for word in query_words[1:]:
     result &= set(int(doc_id) for doc_id in index.get(word, {}))
+
 
 # Scoring algorithm
 scores = {}
