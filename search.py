@@ -8,25 +8,49 @@ with open("docu.json", "r", encoding="utf-8") as g:
     documents = json.load(g)
 
 def phrase_search(query_words, result):
-    matching_id = []
+    matching_id = {}
+   
     for doc_id in result:
-        first_position = index[query_words[0]][str(doc_id)]["positions"]
-        second_position = index[query_words[1]][str(doc_id)]["positions"]
-        for i in first_position:
-          if first_position[i] + 1 in second_position:
-              matching_id.append(doc_id)
-          else:
-              continue
+        positions = []
+
+        for word in query_words:
+            pos = index[word][str(doc_id)]["positions"]
+            positions.append(pos)
+
+        phrase_count = 0 
+
+        for start_pos in positions[0]:
+            status = True
+            for word_index, word_positions in enumerate(positions):
+                if start_pos + word_index in word_positions:
+                    status = True
+                else:
+                    status = False
+                    break
+            if status:
+                phrase_count+= 1
+        if phrase_count > 0:
+            matching_id[doc_id] = phrase_count
     return matching_id
+
 
 query = input("Enter your query: ")
 query = re.sub(r"[^a-z0-9\s]", " ", query.lower())
 query_words = query.split()
+choice = query_words[0]
+
+if choice == "ps":
+    del query_words[0]
+    result = set(int(doc_id) for doc_id in index.get(query_words[0], {})) 
+    phrase_search_result = phrase_search(query_words, result)
+    print(phrase_search_result)
 
 # And search result
-result = set(int(doc_id) for doc_id in index.get(query_words[0], {}))
-for word in query_words[1:]:
-    result &= set(int(doc_id) for doc_id in index.get(word, {}))
+elif choice != "ps":
+
+    result = set(int(doc_id) for doc_id in index.get(query_words[0], {})) 
+    for word in query_words[1:]:
+        result &= set(int(doc_id) for doc_id in index.get(word, {}))
 
 
 # Scoring algorithm
