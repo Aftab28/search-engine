@@ -1,5 +1,7 @@
 # Old code
 old_version/
+index.json/
+docu.json/
 
 # Python generated files
 __pycache__/

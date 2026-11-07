@@ -49,7 +49,15 @@ from collections import Counter
 #     print(pos, word)
 
 url = 'https://www.python.org/about/apps/'
-check = urlparse(url)
-check = check._replace(fragment = '')
-check = check.path.rstrip("/")
-print(check)
+# check = urlparse(url)
+# check = check._replace(fragment = '')
+# check = check.path.rstrip("/")
+# print(check)
+
+test_url = input("enter: ")
+
+
+if test_url.startswith('"') and test_url.endswith('"'):
+    print(test_url)
+    without = test_url.strip('"')
+    print(without) 
