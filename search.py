@@ -1,12 +1,6 @@
 import json
 import re
 
-with open("index.json", "r", encoding="utf-8") as f:
-    index = json.load(f)
-
-with open("docu.json", "r", encoding="utf-8") as g:
-    documents = json.load(g)
-
 def phrase_search(query_words, result):
     matching_id = {}
    
@@ -33,24 +27,32 @@ def phrase_search(query_words, result):
             matching_id[doc_id] = phrase_count
     return matching_id
 
+def And_search(query_words, result):
+    for word in query_words[1:]:
+            result &= set(int(doc_id) for doc_id in index.get(word, {}))
+    return result
+
+
+with open("index.json", "r", encoding="utf-8") as f:
+    index = json.load(f)
+
+with open("docu.json", "r", encoding="utf-8") as g:
+    documents = json.load(g)
 
 query = input("Enter your query: ")
 query = re.sub(r"[^a-z0-9\s]", " ", query.lower())
 query_words = query.split()
-choice = query_words[0]
 
-if choice == "ps":
-    del query_words[0]
-    result = set(int(doc_id) for doc_id in index.get(query_words[0], {})) 
-    phrase_search_result = phrase_search(query_words, result)
-    print(phrase_search_result)
+result = set(int(doc_id) for doc_id in index.get(query_words[0], {})) 
+
+if query_words and query_words[0].startswith('"') and query_words[-1].endswith('"'):
+    query_words[0] = query_words[0].removeprefix('"')
+    query_words[-1] = query_words[-1].removesuffix('"')
+    result = phrase_search(query_words, result)
 
 # And search result
-elif choice != "ps":
-
-    result = set(int(doc_id) for doc_id in index.get(query_words[0], {})) 
-    for word in query_words[1:]:
-        result &= set(int(doc_id) for doc_id in index.get(word, {}))
+else:
+    result = And_search(query_words,result)
 
 
 # Scoring algorithm

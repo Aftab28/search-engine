@@ -1,6 +1,7 @@
 from urllib.parse import urlparse, urlunparse
 from urllib.robotparser import RobotFileParser
 from collections import Counter
+import re
 # def normalize_url(url):
 
 #     check = urlparse(url)
@@ -54,10 +55,17 @@ url = 'https://www.python.org/about/apps/'
 # check = check.path.rstrip("/")
 # print(check)
 
-test_url = input("enter: ")
+query = input("Enter your query: ")
+is_phrase = query.startswith('"') and query.endswith('"')
+query = re.sub(r"[^a-z0-9\s]", " ", query.lower())
+query_words = query.split()
 
 
-if test_url.startswith('"') and test_url.endswith('"'):
-    print(test_url)
-    without = test_url.strip('"')
-    print(without) 
+if is_phrase:
+    query_words[0] = query_words[0].removeprefix('"')
+    query_words[-1] = query_words[-1].removesuffix('"')
+    print(query_words)
+    print("it is phrase search")
+else:
+    print(query_words)
+    print("it is not a phrase search")
