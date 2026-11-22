@@ -57,7 +57,7 @@ while frontier and len(temp_store) < max_crawl:
              continue
 		
                   
-        soup = BeautifulSoup(tarek, 'html.parser')
+        soup = BeautifulSoup(response.text, 'html.parser')
         links = soup.find_all('a', href=True)
         page_title = soup.title.get_text(strip=True) if soup.title else "no title"
         page_text = soup.get_text(separator=" ",strip=True)
