@@ -1,28 +1,18 @@
-class Dog:
-    def __init__(self, name, age):
-        self.name = name
-        self.age = age
-        self.energy = 5
+class Animal:
+    def sound(self):
+        print("sound")
 
-    def bark(self):
-        print(f"{self.name} says: Woof!")
+class Dog(Animal):
+    def sound(self):
+        print("bark")
 
-    def play(self):
-        self.energy -= 2
-        print(f"{self.name} played. Energy is now {self.energy}")
+class Cat(Animal):
+    def sound(self):
+        print("meow meow")
 
-    def sleep(self):
-        self.energy = 10
-        print(f"{self.name} slept well. Energy is now {self.energy}")
+dog = Dog()
+cat = Cat()
 
+dog.sound()
+cat.sound()
 
-bruno = Dog("Bruno", 3)
-luna = Dog("Luna", 5)
-
-bruno.bark()
-luna.bark()
-bruno.play()
-luna.play()
-bruno.sleep()
-luna.sleep()
-print(luna.energy)

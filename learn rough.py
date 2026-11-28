@@ -49,23 +49,24 @@ import re
 # for pos, word in enumerate(words):
 #     print(pos, word)
 
-url = 'https://www.python.org/about/apps/'
+# url = 'https://www.python.org/about/apps/'
 # check = urlparse(url)
 # check = check._replace(fragment = '')
 # check = check.path.rstrip("/")
 # print(check)
 
-query = input("Enter your query: ")
-is_phrase = query.startswith('"') and query.endswith('"')
-query = re.sub(r"[^a-z0-9\s]", " ", query.lower())
-query_words = query.split()
+# query = input("Enter your query: ")
+# is_phrase = query.startswith('"') and query.endswith('"')
+# query = re.sub(r"[^a-z0-9\s]", " ", query.lower())
+# query_words = query.split()
 
 
-if is_phrase:
-    query_words[0] = query_words[0].removeprefix('"')
-    query_words[-1] = query_words[-1].removesuffix('"')
-    print(query_words)
-    print("it is phrase search")
-else:
-    print(query_words)
-    print("it is not a phrase search")
+# if is_phrase:
+#     query_words[0] = query_words[0].removeprefix('"')
+#     query_words[-1] = query_words[-1].removesuffix('"')
+#     print(query_words)
+#     print("it is phrase search")
+# else:
+#     print(query_words)
+#     print("it is not a phrase search")
+
