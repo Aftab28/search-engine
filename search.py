@@ -14,7 +14,7 @@ class SearchEngine:
         if not words:
             return result
         
-     # empty set is returned for no word existence
+        # empty set is returned for no word existence
         result = set(int(doc_id) for doc_id in self.index.get(words[0], {}))
         for word in words[1:]:
             result &= set(int(doc_id) for doc_iid in self.index.get(word, {}))
@@ -25,29 +25,21 @@ class SearchEngine:
         if not words:
             return result
         
-         # empty set is returned for no word existence
+        # empty set is returned for no word existence
         for word in words:
             result |= set(int(doc_id) for doc_id in self.index.get(word, {}))
         return result
 
-def And_search(query_words, result):
-    for word in query_words[1:]:
-            result &= set(int(doc_id) for doc_id in index.get(word, {}))
-    return result
+    def _score(self, result, words):
+        scores = {}
+        for doc_id in result:
+            for word in words:
+                score += self.index.get(word, {}).get(str(doc_id), {}).get("count", 0)
+            scores[doc_id] = score
+        return scores
+    
 
-def And_search_scoring(result, query_words):
-    scores = {}
-    for doc_id in result:
-        score = 0
-        for word in query_words:
-            score += index[word].get(str(doc_id), {}).get("count", 0)
-        scores[doc_id] = score
-    return scores
 
-def Or_search(query_words, result):
-    for word in query_words[1:]:
-        result |= set(int(doc_id) for doc_id in index.get(word, {}))
-    return result
 def phrase_search(query_words, result):
     matching_id = {}
    
