@@ -37,35 +37,33 @@ class SearchEngine:
                 score += self.index.get(word, {}).get(str(doc_id), {}).get("count", 0)
             scores[doc_id] = score
         return scores
+
+    def _is_valid_doc(self, start_pos):
+        all(start_pos + word_index in word_positions for word_index, word_positions in enumerate(positions))
+
+
+    def _phrase_docs(self, words):
+        if not words:
+            return {}
+        
+        matching_id = {}
+        same_document = self._and_docs(words)
+        for doc_id in same_document:
+            positions = []
+        
+            for word in words:
+                pos = self.index.get(word, {}).get(str(doc_id), {}).get("positions", [])
+                positions.append(pos)
+        
+            phrase_count = 0 
+            for start_pos in positions[0]:
+                boolean_result = all(start_pos + word_index in word_positions for word_index, word_positions in enumerate(positions))
+                if boolean_result:
+                    phrase_count+= 1
+            if phrase_count > 0:
+                matching_id[doc_id] = phrase_count         
+        return matching_id
     
-
-
-def phrase_search(query_words, result):
-    matching_id = {}
-   
-    for doc_id in result:
-        positions = []
-
-        for word in query_words:
-            pos = index[word][str(doc_id)]["positions"]
-            positions.append(pos)
-
-        phrase_count = 0 
-
-        for start_pos in positions[0]:
-            status = True
-            for word_index, word_positions in enumerate(positions):
-                if start_pos + word_index in word_positions:
-                    status = True
-                else:
-                    status = False
-                    break
-            if status:
-                phrase_count+= 1
-        if phrase_count > 0:
-            matching_id[doc_id] = phrase_count
-    print(matching_id)
-    return matching_id
 
 def safe_query_mode(query):
     clean_text = re.sub(r"[^a-z0-9\s]", " ", query.lower())
