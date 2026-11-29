@@ -1,6 +1,53 @@
 import json
 import re
 
+class SearchEngine:
+    def __init__(self, index_path, documents_path):
+        with open(index_path, "r", encoding="utf-8") as f:
+            self.index = json.load(f)
+
+        with open(documents_path, "r", encoding="utf-8") as g:
+            self.documents = json.load(g)
+
+    def _and_docs(self, words):
+        result = set()
+        if not words:
+            return result
+        
+     # empty set is returned for no word existence
+        result = set(int(doc_id) for doc_id in self.index.get(words[0], {}))
+        for word in words[1:]:
+            result &= set(int(doc_id) for doc_iid in self.index.get(word, {}))
+        return result
+
+    def _or_docs(self, words):
+        result = set()
+        if not words:
+            return result
+        
+         # empty set is returned for no word existence
+        for word in words:
+            result |= set(int(doc_id) for doc_id in self.index.get(word, {}))
+        return result
+
+def And_search(query_words, result):
+    for word in query_words[1:]:
+            result &= set(int(doc_id) for doc_id in index.get(word, {}))
+    return result
+
+def And_search_scoring(result, query_words):
+    scores = {}
+    for doc_id in result:
+        score = 0
+        for word in query_words:
+            score += index[word].get(str(doc_id), {}).get("count", 0)
+        scores[doc_id] = score
+    return scores
+
+def Or_search(query_words, result):
+    for word in query_words[1:]:
+        result |= set(int(doc_id) for doc_id in index.get(word, {}))
+    return result
 def phrase_search(query_words, result):
     matching_id = {}
    
@@ -28,25 +75,6 @@ def phrase_search(query_words, result):
     print(matching_id)
     return matching_id
 
-def And_search(query_words, result):
-    for word in query_words[1:]:
-            result &= set(int(doc_id) for doc_id in index.get(word, {}))
-    return result
-
-def And_search_scoring(result, query_words):
-    scores = {}
-    for doc_id in result:
-        score = 0
-        for word in query_words:
-            score += index[word].get(str(doc_id), {}).get("count", 0)
-        scores[doc_id] = score
-    return scores
-
-def Or_search(query_words, result):
-    for word in query_words[1:]:
-        result |= set(int(doc_id) for doc_id in index.get(word, {}))
-    return result
-
 def safe_query_mode(query):
     clean_text = re.sub(r"[^a-z0-9\s]", " ", query.lower())
     if not clean_text:
@@ -62,12 +90,7 @@ def safe_query_mode(query):
 
     return query_words, enable_OR
 
-    
-with open("index.json", "r", encoding="utf-8") as f:
-    index = json.load(f)
 
-with open("docu.json", "r", encoding="utf-8") as g:
-    documents = json.load(g)
 
 query = input("Enter your query: ")
 is_phrase = query.startswith('"') and query.endswith('"')
