@@ -1,18 +1,21 @@
-class Animal:
-    def sound(self):
-        print("sound")
+class Example:
 
-class Dog(Animal):
-    def sound(self):
-        print("bark")
+    category = "Python"
 
-class Cat(Animal):
-    def sound(self):
-        print("meow meow")
+    def instance_method(self):
+        return self.category
 
-dog = Dog()
-cat = Cat()
+    @classmethod
+    def class_method(cls):
+        return cls.category
 
-dog.sound()
-cat.sound()
+    @staticmethod
+    def static_method():
+        return "Hello Python"
 
+
+obj = Example()
+
+obj.instance_method()
+Example.class_method()
+Example.static_method()

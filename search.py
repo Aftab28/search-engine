@@ -88,10 +88,10 @@ result = set(int(doc_id) for doc_id in index.get(query_words[0], {}))
 #                 Or_search
 
 if is_phrase:
-    # if enable_OR:
-    #     phrase_result = Or_search(query_words, result)
-    #     final_score = phrase_result.copy()
-    # else:
+    if enable_OR:
+        phrase_result = Or_search(query_words, result)
+        final_score = phrase_result.copy()
+    else:
         phrase_result = phrase_search(query_words, result)
         #result = set(phrase_result.keys())
         final_score = phrase_result.copy()
