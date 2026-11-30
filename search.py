@@ -1,5 +1,6 @@
 import json
 import re
+from text_utils import Tokinize
 
 class SearchEngine:
     def __init__(self, index_path, documents_path):
@@ -38,9 +39,10 @@ class SearchEngine:
             scores[doc_id] = score
         return scores
 
-    def _is_valid_doc(self, start_pos):
-        all(start_pos + word_index in word_positions for word_index, word_positions in enumerate(positions))
-
+    def _sorting(self, scores):
+        sorted_result = sorted(scores.items(), key=lambda x: (-x[1], x[0]))
+        return sorted_result
+    
 
     def _phrase_docs(self, words):
         if not words:
@@ -64,6 +66,43 @@ class SearchEngine:
                 matching_id[doc_id] = phrase_count         
         return matching_id
     
+    def search(self, query):
+        query, is_phrase = Tokinize.tokinize(query)
+        if not query:
+            return []
+        
+        if is_phrase:
+            result = self._phrase_docs(query)
+            if result:
+                return self._sorting(result)
+
+            result = self._and_docs(query)
+            if result:
+                final_scores = self._score(result, query)
+                return self._sorting(final_scores)
+                 
+
+            result = self._or_docs(query)
+            if result:
+                final_scores = self._score(result, query)
+                return self._sorting(final_scores)
+                
+            else:
+                return []
+
+        result = self._and_docs(query)
+        if result:
+            final_scores = self._score(result, query)
+            return self._sorting(final_scores)
+
+        result = self._or_docs(query)
+        if result:
+            final_scores = self._score(result, query)
+            return self._sorting(final_scores)
+       
+        else:
+            return []
+
 
 def safe_query_mode(query):
     clean_text = re.sub(r"[^a-z0-9\s]", " ", query.lower())
@@ -83,11 +122,7 @@ def safe_query_mode(query):
 
 
 query = input("Enter your query: ")
-is_phrase = query.startswith('"') and query.endswith('"')
-query_words, enable_OR = safe_query_mode(query)
 
-# query = re.sub(r"[^a-z0-9\s]", " ", query.lower())
-# query_words = query.split()
 
 result = set(int(doc_id) for doc_id in index.get(query_words[0], {})) 
 
