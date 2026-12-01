@@ -1,6 +1,6 @@
 import json
 import re
-from text_utils import Tokinize
+from text_utils import Tokinization
 from dataclasses import dataclass
 
 class SearchEngine:
@@ -19,7 +19,7 @@ class SearchEngine:
         # empty set is returned for no word existence
         result = set(int(doc_id) for doc_id in self.index.get(words[0], {}))
         for word in words[1:]:
-            result &= set(int(doc_id) for doc_iid in self.index.get(word, {}))
+            result &= set(int(doc_id) for doc_id in self.index.get(word, {}))
         return result
 
     def _or_docs(self, words):
@@ -34,6 +34,7 @@ class SearchEngine:
 
     def _score(self, result, words):
         scores = {}
+        score = 0
         for doc_id in result:
             for word in words:
                 score += self.index.get(word, {}).get(str(doc_id), {}).get("count", 0)
@@ -87,7 +88,7 @@ class SearchEngine:
         return results
 
     def search(self, query):
-        query, is_phrase = Tokinize.tokinize(query)
+        query, is_phrase = Tokinization.tokinize(query)
         if not query:
             return []
         
