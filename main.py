@@ -5,7 +5,7 @@ engine = SearchEngine("index.json", "docu.json")
 
 while True:
     query =  input("Enter your search query: ")
-    if query.lower() in ("q", "quit"):
+    if query.lower().strip() in ("q", "quit"):
         break
 
     if not query.strip():

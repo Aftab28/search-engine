@@ -32,10 +32,10 @@ class SearchEngine:
             result |= set(int(doc_id) for doc_id in self.index.get(word, {}))
         return result
 
-    def _score(self, result, words):
+    def _score(self, result:set, words:str):
         scores = {}
-        score = 0
         for doc_id in result:
+            score = 0
             for word in words:
                 score += self.index.get(word, {}).get(str(doc_id), {}).get("count", 0)
             scores[doc_id] = score
