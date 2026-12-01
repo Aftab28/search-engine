@@ -141,25 +141,3 @@ class SearchResult:
     score: int
     title: str
     url: str
-
-
-
-
-query = input("Enter your query: ")
-
-
-result = set(int(doc_id) for doc_id in index.get(query_words[0], {})) 
-
-
-# Documents retrieval 
-for doc_id, score in sorted(
-    final_score.items(),
-    key=lambda item: item[1],
-    reverse=True
-):
-    document = documents[doc_id - 1]
-
-    print("Score", score)
-    print("Title:", document["page title"])
-    print("URL:", document["url"])
-    print()
