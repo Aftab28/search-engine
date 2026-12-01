@@ -1,6 +1,7 @@
 import json
 import re
 from text_utils import Tokinize
+from dataclasses import dataclass
 
 class SearchEngine:
     def __init__(self, index_path, documents_path):
@@ -66,6 +67,25 @@ class SearchEngine:
                 matching_id[doc_id] = phrase_count         
         return matching_id
     
+    def _build_results(self, sorted_scores):
+        results = []
+
+        for doc_id, final_scores in sorted_scores:
+            document = self._get_document(doc_id)
+
+            if document is None:
+                continue
+
+            result = SearchResult(
+                doc_id = doc_id,
+                score = final_scores,
+                title = document["page title"],
+                url = document["url"]
+            )
+
+            results.append(result)
+        return results
+
     def search(self, query):
         query, is_phrase = Tokinize.tokinize(query)
         if not query:
@@ -74,18 +94,21 @@ class SearchEngine:
         if is_phrase:
             result = self._phrase_docs(query)
             if result:
-                return self._sorting(result)
+                sorted_scores = self._sorting(result)
+                return self._build_results(sorted_scores)
 
             result = self._and_docs(query)
             if result:
                 final_scores = self._score(result, query)
-                return self._sorting(final_scores)
+                sorted_scores = self._sorting(final_scores)
+                return self._build_results(sorted_scores)
                  
 
             result = self._or_docs(query)
             if result:
                 final_scores = self._score(result, query)
-                return self._sorting(final_scores)
+                sorted_scores = self._sorting(final_scores)
+                return self._build_results(sorted_scores)
                 
             else:
                 return []
@@ -93,31 +116,32 @@ class SearchEngine:
         result = self._and_docs(query)
         if result:
             final_scores = self._score(result, query)
-            return self._sorting(final_scores)
+            sorted_scores = self._sorting(final_scores)
+            return self._build_results(sorted_scores)
 
         result = self._or_docs(query)
         if result:
             final_scores = self._score(result, query)
-            return self._sorting(final_scores)
+            sorted_scores = self._sorting(final_scores)
+            return self._build_results(sorted_scores)
        
         else:
             return []
 
+    def _get_document(self, doc_id):
+        if 1 <= doc_id <= len(self.documents):
+            document = self.documents[doc_id - 1]
+            return document
+        return None
 
-def safe_query_mode(query):
-    clean_text = re.sub(r"[^a-z0-9\s]", " ", query.lower())
-    if not clean_text:
-        print("Invalid query (empty, only spaces, or only punctuation)")
-    query_words = clean_text.split()
 
-    enable_OR = False
-    for words in query_words:
-        if words not in index:
-            enable_OR = True
-        else:
-            continue
+@dataclass
+class SearchResult:
+    doc_id: int
+    score: int
+    title: str
+    url: str
 
-    return query_words, enable_OR
 
 
 
@@ -125,36 +149,6 @@ query = input("Enter your query: ")
 
 
 result = set(int(doc_id) for doc_id in index.get(query_words[0], {})) 
-
-# if is_phrase:
-#     do phrase_result
-#         if (phrase_result == 0)
-#             Or_search
-# else:
-#     do And_search
-#     if (phrase_result == 0)
-#                 Or_search
-
-if is_phrase:
-    if enable_OR:
-        phrase_result = Or_search(query_words, result)
-        final_score = phrase_result.copy()
-    else:
-        phrase_result = phrase_search(query_words, result)
-        #result = set(phrase_result.keys())
-        final_score = phrase_result.copy()
-
-else:
-    if enable_OR:
-        result = Or_search(query_words, result)
-        final_score = And_search_scoring(result, query_words)
-    else:
-        result = And_search(query_words,result)
-        final_score = And_search_scoring(result, query_words)
-
-        # for doc_id in result:
-        #     for check in final_score[doc_id]:
-        #         if all()
 
 
 # Documents retrieval 
