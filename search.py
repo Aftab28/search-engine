@@ -1,17 +1,58 @@
 import json
-import re
 from text_utils import Tokinization
 from dataclasses import dataclass
+from text_utils import Cleaning
 
-class SearchEngine:
+clean = Cleaning()
+token = Tokinization()
+
+@dataclass
+class SearchResult:
+    doc_id: int
+    score: int
+    title: str
+    url: str
+
+
+class DocumentStore:
+
     def __init__(self, index_path, documents_path):
         with open(index_path, "r", encoding="utf-8") as f:
             self.index = json.load(f)
-
+    
         with open(documents_path, "r", encoding="utf-8") as g:
             self.documents = json.load(g)
 
-    def _and_docs(self, words):
+
+    def _get_document(self, doc_id:set):
+        if 1 <= doc_id <= len(self.documents):
+            document = self.documents[doc_id - 1]
+            return document
+        return None
+
+
+    def _build_results(self, sorted_scores:tuple):
+        results = []
+    
+        for doc_id, final_scores in sorted_scores:
+            document = self._get_document(doc_id)
+    
+            if document is None:
+                continue
+    
+            result = SearchResult(
+                doc_id = doc_id,
+                score = final_scores,
+                title = document["page title"],
+                url = document["url"]
+            )
+    
+            results.append(result)
+        return results
+    
+class SearchEngine(DocumentStore):
+
+    def _and_docs(self, words:list):
         result = set()
         if not words:
             return result
@@ -20,9 +61,9 @@ class SearchEngine:
         result = set(int(doc_id) for doc_id in self.index.get(words[0], {}))
         for word in words[1:]:
             result &= set(int(doc_id) for doc_id in self.index.get(word, {}))
-        return result
+        return self._score(result, words)
 
-    def _or_docs(self, words):
+    def _or_docs(self, words:list):
         result = set()
         if not words:
             return result
@@ -30,9 +71,9 @@ class SearchEngine:
         # empty set is returned for no word existence
         for word in words:
             result |= set(int(doc_id) for doc_id in self.index.get(word, {}))
-        return result
+        return self._score(result, words)
 
-    def _score(self, result:set, words:str):
+    def _score(self, result:set, words:list):
         scores = {}
         for doc_id in result:
             score = 0
@@ -41,12 +82,12 @@ class SearchEngine:
             scores[doc_id] = score
         return scores
 
-    def _sorting(self, scores):
+    def _sorting(self, scores:tuple):
         sorted_result = sorted(scores.items(), key=lambda x: (-x[1], x[0]))
         return sorted_result
     
 
-    def _phrase_docs(self, words):
+    def _phrase_docs(self, words:list):
         if not words:
             return {}
         
@@ -68,77 +109,34 @@ class SearchEngine:
                 matching_id[doc_id] = phrase_count         
         return matching_id
     
-    def _build_results(self, sorted_scores):
-        results = []
+    def search_result(self, scores):
+        sorted_scores = self._sorting(scores)
+        return self._build_results(sorted_scores)
 
-        for doc_id, final_scores in sorted_scores:
-            document = self._get_document(doc_id)
-
-            if document is None:
-                continue
-
-            result = SearchResult(
-                doc_id = doc_id,
-                score = final_scores,
-                title = document["page title"],
-                url = document["url"]
-            )
-
-            results.append(result)
-        return results
-
-    def search(self, query):
-        query, is_phrase = Tokinization.tokinize(query)
+    def search(self, query:str):
+        query, is_phrase = clean.is_phrase_detection(query)
+        query = token.tokinize(query)
         if not query:
             return []
-        
+
         if is_phrase:
-            result = self._phrase_docs(query)
-            if result:
-                sorted_scores = self._sorting(result)
-                return self._build_results(sorted_scores)
+            strategies = [
+                lambda: self._phrase_docs(query),
+                lambda: self._and_docs(query),
+                lambda: self._or_docs(query)
+            ]
 
-            result = self._and_docs(query)
-            if result:
-                final_scores = self._score(result, query)
-                sorted_scores = self._sorting(final_scores)
-                return self._build_results(sorted_scores)
-                 
-
-            result = self._or_docs(query)
-            if result:
-                final_scores = self._score(result, query)
-                sorted_scores = self._sorting(final_scores)
-                return self._build_results(sorted_scores)
-                
-            else:
-                return []
-
-        result = self._and_docs(query)
-        if result:
-            final_scores = self._score(result, query)
-            sorted_scores = self._sorting(final_scores)
-            return self._build_results(sorted_scores)
-
-        result = self._or_docs(query)
-        if result:
-            final_scores = self._score(result, query)
-            sorted_scores = self._sorting(final_scores)
-            return self._build_results(sorted_scores)
-       
         else:
-            return []
+            strategies = [
+                lambda: self._and_docs(query),
+                lambda: self._or_docs(query)
+            ]
 
-    def _get_document(self, doc_id):
-        if 1 <= doc_id <= len(self.documents):
-            document = self.documents[doc_id - 1]
-            return document
-        return None
+        for strategy in strategies:
+            scores =  strategy()
+
+            if scores:
+                return self.search_result(scores)
+        return []
 
 
-@dataclass
-class SearchResult:
-    doc_id: int
-    score: int
-    title: str
-    url: str

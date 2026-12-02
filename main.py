@@ -1,6 +1,7 @@
-from search import SearchEngine
+from search import SearchEngine, DocumentStore
 
-engine = SearchEngine("index.json", "docu.json")
+#document = DocumentStore
+engine = SearchEngine("index.json","docu.json")
 
 
 while True:
