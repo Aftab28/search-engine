@@ -9,7 +9,7 @@ token = Tokinization()
 @dataclass
 class SearchResult:
     doc_id: int
-    score: int
+    score: float
     title: str
     url: str
 
@@ -24,7 +24,7 @@ class DocumentStore:
             self.documents = json.load(g)
 
 
-    def _get_document(self, doc_id:set):
+    def get_document(self, doc_id:set): #ids start at 1 and equal position - 1 not + 1
         if 1 <= doc_id <= len(self.documents):
             document = self.documents[doc_id - 1]
             return document
@@ -35,7 +35,7 @@ class DocumentStore:
         results = []
     
         for doc_id, final_scores in sorted_scores:
-            document = self._get_document(doc_id)
+            document = self.get_document(doc_id)
     
             if document is None:
                 continue
@@ -98,7 +98,7 @@ class SearchEngine(DocumentStore):
         
             for word in words:
                 pos = self.index.get(word, {}).get(str(doc_id), {}).get("positions", [])
-                positions.append(pos)
+                positions.append(set(pos))
         
             phrase_count = 0 
             for start_pos in positions[0]:
@@ -115,21 +115,21 @@ class SearchEngine(DocumentStore):
 
     def search(self, query:str):
         query, is_phrase = clean.is_phrase_detection(query)
-        query = token.tokinize(query)
-        if not query:
+        words = token.tokinize(query)
+        if not words:
             return []
 
         if is_phrase:
             strategies = [
-                lambda: self._phrase_docs(query),
-                lambda: self._and_docs(query),
-                lambda: self._or_docs(query)
+                lambda: self._phrase_docs(words),
+                lambda: self._and_docs(words),
+                lambda: self._or_docs(words)
             ]
 
         else:
             strategies = [
-                lambda: self._and_docs(query),
-                lambda: self._or_docs(query)
+                lambda: self._and_docs(words),
+                lambda: self._or_docs(words)
             ]
 
         for strategy in strategies:
@@ -138,5 +138,3 @@ class SearchEngine(DocumentStore):
             if scores:
                 return self.search_result(scores)
         return []
-
-
