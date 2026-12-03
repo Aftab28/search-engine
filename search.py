@@ -52,6 +52,26 @@ class DocumentStore:
     
 class SearchEngine(DocumentStore):
 
+    def __init__(self, index_path, documents_path):
+        super().__init__(index_path, documents_path)
+        self.num_doc = len(self.documents)
+        self.doc_lengths = {}
+        self.avg_doc_length = 0
+
+        for word in self.index:
+            for doc_id in self.index[word]:
+                count = self.index[word][doc_id].get("count", 0)
+                self.doc_lengths[int(doc_id)] = self.doc_lengths.get(int(doc_id), 0) + count
+
+        avg = 0
+        for doc_id in self.doc_lengths:
+            avg += self.doc_lengths[doc_id]
+
+        if not self.num_doc:
+            self.avg_doc_length = 0
+        else:
+            self.avg_doc_length = avg / self.num_doc
+
     def _and_docs(self, words:list):
         result = set()
         if not words:
