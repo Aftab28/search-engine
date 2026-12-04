@@ -54,7 +54,7 @@ class SearchEngine(DocumentStore):
 
     def __init__(self, index_path, documents_path):
         super().__init__(index_path, documents_path)
-        self.num_doc = len(self.documents)
+        self.num_doc = len(self.documents) # N of TF-IDF
         self.doc_lengths = {}
         self.avg_doc_length = 0
 
