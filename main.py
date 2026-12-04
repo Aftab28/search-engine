@@ -20,7 +20,8 @@ def main():
             continue
     
         for item in result[:10]:
-            print(f"Score: {item.score}")
+            print(f"Score: {item.score = :.3f}")
+            # print(f"doc_id: {item.doc_id}")
             print(f"Title: {item.title}")
             print(f"Url: {item.url}")
             print("-" * 50)

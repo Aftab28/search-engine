@@ -1,8 +1,11 @@
 import json
+import importlib
 from text_utils import Tokinization
 from dataclasses import dataclass
 from text_utils import Cleaning
+from TFIDF_ranker import TF_IDF
 
+calculation = TF_IDF()
 clean = Cleaning()
 token = Tokinization()
 
@@ -12,7 +15,7 @@ class SearchResult:
     score: float
     title: str
     url: str
-
+    docs: list
 
 class DocumentStore:
 
@@ -33,7 +36,6 @@ class DocumentStore:
 
     def _build_results(self, sorted_scores:tuple):
         results = []
-    
         for doc_id, final_scores in sorted_scores:
             document = self.get_document(doc_id)
     
@@ -44,7 +46,9 @@ class DocumentStore:
                 doc_id = doc_id,
                 score = final_scores,
                 title = document["page title"],
-                url = document["url"]
+                url = document["url"],
+                docs = sorted_scores
+
             )
     
             results.append(result)
@@ -54,7 +58,7 @@ class SearchEngine(DocumentStore):
 
     def __init__(self, index_path, documents_path):
         super().__init__(index_path, documents_path)
-        self.num_doc = len(self.documents) # N of TF-IDF
+        self.num_doc = len(self.documents) # N of IDF
         self.doc_lengths = {}
         self.avg_doc_length = 0
 
@@ -62,7 +66,6 @@ class SearchEngine(DocumentStore):
             for doc_id in self.index[word]:
                 count = self.index[word][doc_id].get("count", 0)
                 self.doc_lengths[int(doc_id)] = self.doc_lengths.get(int(doc_id), 0) + count
-
         avg = 0
         for doc_id in self.doc_lengths:
             avg += self.doc_lengths[doc_id]
@@ -95,12 +98,24 @@ class SearchEngine(DocumentStore):
 
     def _score(self, result:set, words:list):
         scores = {}
+        words = set(words)
         for doc_id in result:
             score = 0
             for word in words:
-                score += self.index.get(word, {}).get(str(doc_id), {}).get("count", 0)
+                df = len(self.index.get((word), {}))
+                count = self.index.get((word), {}).get(str(doc_id), {}).get("count", 0)
+                score += (calculation.TF(count) * calculation._IDF(self.num_doc, df)) 
             scores[doc_id] = score
         return scores
+    
+    # def _score(self, result:set, words:list):
+    #     scores = {}
+    #     for doc_id in result:
+    #         score = 0
+    #         for word in words:
+    #             score += self.index.get(word, {}).get(str(doc_id), {}).get("count", 0)
+    #         scores[doc_id] = score
+    #     return scores
 
     def _sorting(self, scores:tuple):
         sorted_result = sorted(scores.items(), key=lambda x: (-x[1], x[0]))

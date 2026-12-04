@@ -1,6 +1,6 @@
-from TFIDF_ranker import TF_IDF
+from search import SearchEngine
 
-test = TF_IDF()
+engine = SearchEngine("mini_index.json", "mini_document.json")
 
-result = test.TF(56)
+result = engine._score({1,2,3}, ["zzzzqq"])
 print(result)

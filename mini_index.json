@@ -1,0 +1,22 @@
+{
+ "python": {
+ "1": {"count": 2, "positions": [0, 4]},
+ "2": {"count": 3, "positions": [0, 3, 6]},
+ "3": {"count": 1, "positions": [3]}
+ },
+ "tutorial": {"1": {"count": 1, "positions": [1]}},
+ "for": {"1": {"count": 1, "positions": [2]}},
+ "beginners": {"1": {"count": 1, "positions": [3]}},
+ "basics": {"1": {"count": 1, "positions": [5]}},
+ "jobs": {"2": {"count": 1, "positions": [1]}},
+ "and": {"2": {"count": 2, "positions": [2, 5]}},
+ "careers": {"2": {"count": 1, "positions": [4]}},
+ "news": {"2": {"count": 1, "positions": [7]}},
+ "machine": {"3": {"count": 1, "positions": [0]}},
+ "learning": {"3": {"count": 1, "positions": [1]}},
+ "with": {"3": {"count": 1, "positions": [2]}},
+ "cooking": {"4": {"count": 1, "positions": [0]}},
+ "pasta": {"4": {"count": 1, "positions": [1]}},
+ "at": {"4": {"count": 1, "positions": [2]}},
+ "home": {"4": {"count": 1, "positions": [3]}}
+}
