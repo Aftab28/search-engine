@@ -1,6 +1,6 @@
 from search import SearchEngine
 
-engine = SearchEngine("index.json","docu.json")
+engine = SearchEngine("mini_index.json","mini_document.json")
 
 
 def main():
