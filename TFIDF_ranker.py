@@ -27,7 +27,13 @@ class TF_IDF:
             k1 - Controls term - frequency saturation           # constant
             b - Controls document - length normalisation        # constant
         '''
-
+        
         IDF = self._BM25_IDF(N, df)
-        TermScore = IDF * ((c * (k1 + 1)) / c + k1 * (1 - b + b * (L / A)))
-        return TermScore
+    
+        if c == 0:
+            TermScore = 0 
+            return TermScore
+        else:
+            TermScore = IDF * ((c * (k1 + 1)) / (c + k1 * (1 - b + b * (L / A))))
+            #print(IDF, df)
+            return TermScore

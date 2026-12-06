@@ -1,6 +1,6 @@
 from search import SearchEngine
 
-engine = SearchEngine("mini_index.json","mini_document.json")
+engine = SearchEngine("index.json","docu.json")
 
 
 def main():
@@ -20,8 +20,8 @@ def main():
             continue
     
         for item in result[:10]:
-            print(f"Score: {item.score = :.3f}")
-            # print(f"doc_id: {item.doc_id}")
+            print(f"Score: {item.score :.3f}")
+            #print(f"doc_id: {item.doc_id}")
             print(f"Title: {item.title}")
             print(f"Url: {item.url}")
             print("-" * 50)

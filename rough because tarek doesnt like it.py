@@ -46,3 +46,10 @@
 # pos = self.index[word][str(doc_id)]["positions"]
 
 # pos = self.index.get(word, {}).get(str(doc_id), {})["positions"]
+
+import json, pathlib, urllib.request
+docs = json.load(open("docu.json", encoding="utf-8"))
+out = pathlib.Path("raw_html"); out.mkdir(exist_ok=True)
+for i in range(0, len(docs), 10):
+    req = urllib.request.Request(docs[i]["url"], headers={"User-Agent": "Mozilla/5.0"})
+    (out / f"page_{i+1:03d}.html").write_bytes(urllib.request.urlopen(req, timeout=20).read())
